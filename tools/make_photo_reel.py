@@ -3,10 +3,10 @@ from brand import *
 from PIL import Image, ImageDraw, ImageFilter
 import numpy as np, cv2, subprocess
 W,H,FPS=1080,1920,30; U=ROOT+"/assets/photos/"
-P=dict(back='car-backseat-bags.jpg',bed='football-gear-on-bed.jpg',swim='swim-bag-door.jpg',bleach='bleachers-coffee-phone.jpg',cars='school-queue-windshield.jpg',gate='two-adults-school-gate.jpg',mount='phone-mount-school-gate_crop-top-sign.jpg',hall='backpack-hallway_blur-cereal-box.jpg')
+P=dict(back='car-backseat-bags.jpg',bed='football-gear-on-bed.jpg',swim='swim-bag-door.jpg',bleach='bleachers-coffee-phone.jpg',cars='school-queue-windshield.jpg',gate='two-adults-school-gate.jpg',mount='phone-mount-school-gate_crop-top-sign.jpg',hall='backpack-hallway_blur-cereal-box.jpg',pgate='parent-phone-school-gate.jpg',fridge='busy-fridge-notes.jpg',coffee='coffee-phone-morning.jpg',fog='football-field-fog-parking.jpg',night='hand-phone-night-table.jpg',door='backpacks-by-door.jpg')
 CROP=dict(mount=(0,0.30,1,1.0))
 BLUR=dict(hall=[(0.12,0.37,0.33,0.51)])
-FOC=dict(back=0.5,bed=0.5,swim=0.5,bleach=0.4,cars=0.5,gate=0.55,mount=0.5,hall=0.5)
+FOC=dict(back=0.5,bed=0.5,swim=0.5,bleach=0.4,cars=0.5,gate=0.55,mount=0.5,hall=0.5,pgate=0.5,fridge=0.4,coffee=0.5,fog=0.5,night=0.5,door=0.5)
 def load_photo(k):
     im=Image.open(U+P[k]).convert("RGB"); w,h=im.size
     for (a,b,c,d) in BLUR.get(k,[]):
@@ -98,6 +98,20 @@ R={
    ("bed","LA NOCHE ANTES",[("Todo listo",WHITE),("antes de dormir",GREEN)],None),
    ("cars","16:25",[("Sin mensajes",WHITE),("de última hora",GREEN)],None),
    ("bleach","SÁBADOS",[("Todos sabiendo",WHITE),("a qué hora",GREEN)],None)],M+"08_motivadora.mp3"),
+"r7_vacaciones":([("pgate","16:25, PUERTA DEL COLE",[("Todos miramos",WHITE),("el móvil:",WHITE),("¿hoy recoges tú?",GREEN)],None),
+   ("door","VUELTA A LA RUTINA",[("Mochilas,",WHITE),("abrigos, bolsas…",GREEN)],None),
+   ("night","LA NOCHE ANTES",[("¿Quién lleva",WHITE),("mañana?",GREEN)],None)],M+"05_navidad-suave.mp3"),
+"r8_nevera":([("fridge","TU NEVERA, ENERO",[("¿Cuántos papeles",WHITE),("hay en tu",WHITE),("nevera?",GREEN)],None),
+   ("coffee","LUNES, 7:45",[("Y tú buscando",WHITE),("el horario",GREEN)],None),
+   ("pgate","16:25",[("«¿Recoges tú",WHITE),("o recojo yo?»",GREEN)],None),
+   ("night","POR LA NOCHE",[("Todo en un",WHITE),("solo calendario",GREEN)],None)],M+"07_emotiva.mp3"),
+"r9_sabado-niebla":([("fog","SÁBADO, 8:30",[("Partido, niebla",WHITE),("y ni idea de",WHITE),("a qué campo",GREEN)],None),
+   ("bed","LA NOCHE ANTES",[("¿Está la camiseta",WHITE),("en la bolsa?",GREEN)],None),
+   ("fog","PARKING DEL CAMPO",[("¿Quién lleva?",WHITE),("¿Quién recoge?",GREEN)],None)],M+"04_camino-alegre.mp3"),
+"r10_no-me-digas":([("door","NO ME DIGAS QUE NO TE HA PASADO",[("Sales corriendo",WHITE),("y falta algo",WHITE),("en la bolsa",GREEN)],None),
+   ("coffee","LUNES, 7:45",[("¿Hoy quién lleva?",WHITE),("¿Tú o yo?",GREEN)],None),
+   ("pgate","16:25",[("¿Y quién",WHITE),("recoge hoy?",GREEN)],None),
+   ("night","21:00",[("Mañana, otra vez",WHITE),("la misma pregunta",GREEN)],None)],M+"02_tarde-ligera.mp3"),
 "r6_vuelta-cole":([("hall","4 DE ENERO",[("Vuelta al cole:",WHITE),("¿dónde está",WHITE),("la mochila?",GREEN)],None),
    ("swim","¿Y LA TOALLA?",[("¿Y las gafas",WHITE),("de piscina?",GREEN)],None),
    ("back","¿Y LA BOLSA?",[("¿Y la bolsa",WHITE),("del fútbol?",GREEN)],None),
