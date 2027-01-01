@@ -29,3 +29,8 @@ Marca: navy #0B1624, verde #1FCB85, azul #1E78EB, cian #1FB6F2, fuente Poppins. 
 3. Crea y programa 3-4 Reels para la semana siguiente (sin pasar de 10 programados). Escribe caption en castellano con pregunta final, 5 hashtags y CTA.
 4. Borra de `posts/` las carpetas de posts ya publicados.
 5. Informe corto al dueño (catalán): qué se publicó, números, qué se programa, y qué debe hacer él (15 min/día de comentarios, WhatsApp, grabación de pantalla de la app si falta).
+
+## Variedad visual (regla desde 1/1/2027)
+- Dos plantillas: oscura (`tools/make_photo_reel.py`) y clara (`tools/make_light_reel.py`, foto sin degradado + panel claro). Alternarlas: nunca dos Reels seguidos con la misma plantilla ni con la misma foto de portada.
+- Alternar también formatos: Reel de foto / carrusel o tarjeta de color plano / clip real / cara con emoción. Lo que mejor ha funcionado: cara humana con emoción (804 visualizaciones) y tarjeta de texto sobre el móvil (184).
+- Antes de programar, mira la graella actual (últimos 9 posts) y elige plantilla/foto distintas a las 3 últimas portadas.
