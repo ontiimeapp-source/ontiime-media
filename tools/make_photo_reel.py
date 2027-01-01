@@ -3,18 +3,30 @@ from brand import *
 from PIL import Image, ImageDraw, ImageFilter
 import numpy as np, cv2, subprocess
 W,H,FPS=1080,1920,30; U=ROOT+"/assets/photos/"
-P=dict(back='car-backseat-bags.jpg',bed='football-gear-on-bed.jpg',swim='swim-bag-door.jpg',bleach='bleachers-coffee-phone.jpg',cars='school-queue-windshield.jpg',gate='two-adults-school-gate.jpg',mount='phone-mount-school-gate_crop-top-sign.jpg',hall='backpack-hallway_blur-cereal-box.jpg',pgate='parent-phone-school-gate.jpg',fridge='busy-fridge-notes.jpg',coffee='coffee-phone-morning.jpg',fog='football-field-fog-parking.jpg',night='hand-phone-night-table.jpg',door='backpacks-by-door.jpg')
+P=dict(back='car-backseat-bags.jpg',bed='football-gear-on-bed.jpg',swim='swim-bag-door.jpg',bleach='bleachers-coffee-phone.jpg',cars='school-queue-windshield.jpg',gate='two-adults-school-gate.jpg',mount='phone-mount-school-gate_crop-top-sign.jpg',hall='backpack-hallway_blur-cereal-box.jpg',pgate='parent-phone-school-gate.jpg',fridge='busy-fridge-notes.jpg',coffee='coffee-phone-morning.jpg',fog='football-field-fog-parking.jpg',night='hand-phone-night-table.jpg',door='backpacks-by-door.jpg',rain='rain-school-gate-umbrellas.jpg',traffic='traffic-light-phone-mount.jpg',lunch='lunchboxes-sunday-table.jpg',pool='pool-bench-towels.jpg',corr='sports-corridor-bags.jpg',kitchen='kitchen-breakfast-bags.jpg',thermos='football-thermos-boots.jpg',grand='grandparents-hallway.jpg',costume='costume-bed-carnaval.jpg',summer='summer-door-flipflops.jpg')
+CLIPS=dict(clip_people=('personas-paraguas.mp4',4.0),clip_grand=('abuelos-caminando.mp4',2.2))
+FOX=dict(lunch=0.47)
 CROP=dict(mount=(0,0.30,1,1.0))
 BLUR=dict(hall=[(0.12,0.37,0.33,0.51)])
-FOC=dict(back=0.5,bed=0.5,swim=0.5,bleach=0.4,cars=0.5,gate=0.55,mount=0.5,hall=0.5,pgate=0.5,fridge=0.4,coffee=0.5,fog=0.5,night=0.5,door=0.5)
+FOC=dict(back=0.5,bed=0.5,swim=0.5,bleach=0.4,cars=0.5,gate=0.55,mount=0.5,hall=0.5,pgate=0.5,fridge=0.4,coffee=0.5,fog=0.5,night=0.5,door=0.5,rain=0.5,traffic=0.5,lunch=0.5,pool=0.5,corr=0.5,kitchen=0.5,thermos=0.5,grand=0.5,costume=0.5,summer=0.5,clip_people=0.5,clip_grand=0.5)
 def load_photo(k):
-    im=Image.open(U+P[k]).convert("RGB"); w,h=im.size
+    if k in CLIPS: return load_clip(k)
+    im=Image.open(U+P[k]).convert("RGB"); return grade(im,k)
+def load_clip(k):
+    f,mx=CLIPS[k]; cap=cv2.VideoCapture(ROOT+"/assets/clips/"+f); out=[]
+    while len(out)<int(mx*FPS):
+        ok,fr=cap.read()
+        if not ok: break
+        out.append(grade(Image.fromarray(cv2.cvtColor(fr,cv2.COLOR_BGR2RGB)),k))
+    return out
+def grade(im,k):
+    w,h=im.size
     for (a,b,c,d) in BLUR.get(k,[]):
         box=(int(a*w),int(b*h),int(c*w),int(d*h)); r=im.crop(box).filter(ImageFilter.GaussianBlur(max(w,h)//40)); im.paste(r,box)
     if k in CROP:
         a,b,c,d=CROP[k]; im=im.crop((int(a*w),int(b*h),int(c*w),int(d*h))); w,h=im.size
     s=max(W/w,H/h); im=im.resize((int(w*s+1),int(h*s+1)),Image.LANCZOS)
-    x=(im.width-W)//2; y=int((im.height-H)*FOC[k]); a=np.asarray(im.crop((x,y,x+W,y+H))).astype(np.float32)
+    x=int((im.width-W)*FOX.get(k,0.5)); y=int((im.height-H)*FOC[k]); a=np.asarray(im.crop((x,y,x+W,y+H))).astype(np.float32)
     yy=np.linspace(0,1,H)[:,None,None]
     g=0.22+0.45*np.exp(-((yy-0.52)/0.24)**2)+0.4*(yy>0.85)*(yy-0.85)/0.15
     a=a*(1-g)+np.array(NAVY,np.float32)*g
@@ -51,8 +63,10 @@ def cta_frame():
     c.pill(70,1610,"Descárgala gratis · enlace en la bio",F("Bold",36),px=32,h=80)
     return cv2.cvtColor(np.asarray(c.im.resize((W,H),Image.LANCZOS)),cv2.COLOR_RGB2BGR)
 def ease(x): x=min(max(x,0),1); return x*x*(3-2*x)
-def scene_img(photo,u,layer,t_in):
-    z=1.0+0.09*u; M=np.float32([[z,0,(W-W*z)*0.5],[0,z,(H-H*z)*0.5]])
+def scene_img(photo,u,layer,t_in,lt=0):
+    if isinstance(photo,list): z=1.0; photo=photo[min(int(lt*FPS),len(photo)-1)]
+    else: z=1.0+0.09*u
+    M=np.float32([[z,0,(W-W*z)*0.5],[0,z,(H-H*z)*0.5]])
     f=cv2.warpAffine(photo,M,(W,H),flags=cv2.INTER_LINEAR)
     if layer is not None:
         col,al,y0=layer; k=ease(t_in/0.35) if t_in is not None else 1.0
@@ -70,7 +84,7 @@ def render(name,scenes,music,out,dur=13.0):
         t=fi/FPS; i=min(int(t/seg),n)
         def sc(j,tt):
             if j>=n: return cta
-            s0=j*seg; return scene_img(photos[j],(tt-s0)/(seg+xf),layers[j],None if j==0 else tt-s0-0.1)
+            s0=j*seg; return scene_img(photos[j],(tt-s0)/(seg+xf),layers[j],None if j==0 else tt-s0-0.1,tt-s0)
         f=sc(i,t)
         if i<n-1+1 and t>(i+1)*seg-xf:      # crossfade to next
             a=ease((t-((i+1)*seg-xf))/xf); g=sc(i+1,t); f=cv2.addWeighted(f,1-a,g,a,0)
@@ -112,6 +126,20 @@ R={
    ("coffee","LUNES, 7:45",[("¿Hoy quién lleva?",WHITE),("¿Tú o yo?",GREEN)],None),
    ("pgate","16:25",[("¿Y quién",WHITE),("recoge hoy?",GREEN)],None),
    ("night","21:00",[("Mañana, otra vez",WHITE),("la misma pregunta",GREEN)],None)],M+"02_tarde-ligera.mp3"),
+"r11_lluvia":([("rain","LLUVIA, 16:25",[("¿Quién recoge",WHITE),("hoy con esta",WHITE),("lluvia?",GREEN)],None),
+   ("clip_people","PUERTA DEL COLE",[("Todos esperando…",WHITE),("¿y tú?",GREEN)],None),
+   ("traffic","EN EL COCHE",[("«Voy tarde,",WHITE),("¿puedes recoger",WHITE),("tú?»",GREEN)],None)],M+"05_navidad-suave.mp3"),
+"r12_domingo-fiambreras":([("lunch","DOMINGO, 21:00",[("¿Fiambreras,",WHITE),("mochilas y",WHITE),("todo listo?",GREEN)],None),
+   ("pool","¿TOALLA? ¿GAFAS?",[("¿Hoy piscina",WHITE),("o fútbol?",GREEN)],None),
+   ("corr","EL POLIDEPORTIVO",[("¿Y quién",WHITE),("lleva a quién?",GREEN)],None),
+   ("kitchen","LUNES, 7:40",[("Y empieza",WHITE),("otra semana",GREEN)],None)],M+"03_noche-calma.mp3"),
+"r13_sabado-barro":([("thermos","SÁBADO, 9:00",[("Barro, frío y",WHITE),("¿a qué hora",WHITE),("era el partido?",GREEN)],None),
+   ("fog","EL CAMPO",[("¿Y en qué",WHITE),("campo era?",GREEN)],None),
+   ("bed","LA NOCHE ANTES",[("¿Está la camiseta",WHITE),("en la bolsa?",GREEN)],None),
+   ("bleach","LA GRADA",[("¿Quién lleva?",WHITE),("¿Quién recoge?",GREEN)],None)],M+"04_camino-alegre.mp3"),
+"r14_abuelos":([("clip_grand","HOY RECOGEN LOS ABUELOS",[("¿Y el jueves?",WHITE),("¿Quién recoge?",GREEN)],None),
+   ("grand","EN CASA DE LOS ABUELOS",[("Abrigo, mochila…",WHITE),("¿y los horarios?",GREEN)],None),
+   ("cars","16:25",[("Cada tarde,",WHITE),("la misma pregunta",GREEN)],None)],M+"01_manana-calida.mp3"),
 "r6_vuelta-cole":([("hall","4 DE ENERO",[("Vuelta al cole:",WHITE),("¿dónde está",WHITE),("la mochila?",GREEN)],None),
    ("swim","¿Y LA TOALLA?",[("¿Y las gafas",WHITE),("de piscina?",GREEN)],None),
    ("back","¿Y LA BOLSA?",[("¿Y la bolsa",WHITE),("del fútbol?",GREEN)],None),
